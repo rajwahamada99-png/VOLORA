@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velora - متجر ملابس أنيقة</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;color:#333}
+
+/* Header */
+header{background:#667eea;color:#fff;padding:1rem;position:fixed;width:100%;top:0}
+nav{display:flex;justify-content:space-between;align-items:center}
+.nav-links{display:flex;gap:1rem;list-style:none}
+.nav-links a{color:#fff;text-decoration:none}
+.cart-icon{cursor:pointer}
+
+/* Hero */
+.hero{height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;background:#764ba2;color:#fff;margin-top:70px}
+
+/* Products */
+.products{padding:50px}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.product-card{background:#fff;padding:15px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+.product-add{margin-top:10px;width:100%;background:#667eea;color:#fff;border:none;padding:10px;border-radius:8px}
+
+/* Cart */
+.cart-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#00000080}
+.cart-content{background:#fff;padding:20px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90%}
+</style>
+</head>
+
+<body>
+
+<header>
+<nav>
+<div>Velora</div>
+<ul class="nav-links">
+<li><a href="#">الرئيسية</a></li>
+<li><a href="#products">المنتجات</a></li>
+</ul>
+<div class="cart-icon" onclick="toggleCart()">🛒 <span id="cartCount">0</span></div>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Velora</h1>
+<p>أناقتك تبدأ من هنا</p>
+</section>
+
+<section class="products" id="products">
+<h2>المنتجات</h2>
+<div class="products-grid" id="productsGrid"></div>
+</section>
+
+<div class="cart-modal" id="cartModal">
+<div class="cart-content">
+<h3>السلة</h3>
+<div id="cartItems"></div>
+<p id="cartTotal">0</p>
+<button onclick="toggleCart()">إغلاق</button>
+</div>
+</div>
+
+<script>
+const products=[
+{id:1,name:'قميص',price:100},
+{id:2,name:'بنطلون',price:150},
+{id:3,name:'جاكيت',price:200}
+];
+
+let cart=[];
+
+function renderProducts(){
+let grid=document.getElementById('productsGrid');
+grid.innerHTML=products.map(p=>`
+<div class="product-card">
+<h3>${p.name}</h3>
+<p>${p.price} جنيه</p>
+<button class="product-add" onclick="addToCart(${p.id})">أضف</button>
+</div>
+`).join('');
+}
+
+function addToCart(id){
+let item=cart.find(i=>i.id===id);
+if(item){item.qty++;}
+else{
+let p=products.find(x=>x.id===id);
+cart.push({...p,qty:1});
+}
+updateCart();
+}
+
+function updateCart(){
+document.getElementById('cartCount').innerText=cart.reduce((a,b)=>a+b.qty,0);
+renderCart();
+}
+
+function renderCart(){
+let items=document.getElementById('cartItems');
+if(cart.length===0){items.innerHTML="فاضية";return;}
+
+items.innerHTML=cart.map(i=>`
+<p>${i.name} × ${i.qty}</p>
+`).join('');
+
+let total=cart.reduce((a,b)=>a+(b.price*b.qty),0);
+document.getElementById('cartTotal').innerText="الإجمالي: "+total;
+}
+
+function toggleCart(){
+let m=document.getElementById('cartModal');
+m.style.display=(m.style.display==='block')?'none':'block';
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
